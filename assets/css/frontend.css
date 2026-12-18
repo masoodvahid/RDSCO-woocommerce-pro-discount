@@ -1,0 +1,73 @@
+/* RDSCO WooCommerce Pro Discount — storefront */
+
+.woocommerce ul.products li.product,
+.woocommerce-page ul.products li.product,
+.woocommerce-product-gallery__image,
+.wc-block-components-product-image {
+	position: relative;
+}
+
+.rdsco-pd-badge {
+	position: absolute;
+	z-index: 9;
+	display: block;
+	line-height: 0;
+	pointer-events: none;
+	margin: 0;
+}
+.rdsco-pd-badge img {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: 0 !important;
+	box-shadow: none !important;
+}
+.rdsco-pd-pos-top-right { top: 8px; right: 8px; }
+.rdsco-pd-pos-top-left { top: 8px; left: 8px; }
+.rdsco-pd-pos-bottom-right { bottom: 8px; right: 8px; }
+.rdsco-pd-pos-bottom-left { bottom: 8px; left: 8px; }
+
+.rdsco-pd-label {
+	display: inline-block;
+	font-size: 0.8em;
+	font-weight: 600;
+	color: #14532d;
+	background: #dcfce7;
+	border-radius: 4px;
+	padding: 1px 6px;
+	line-height: 1.5;
+	vertical-align: middle;
+}
+small.rdsco-pd-label { margin-top: 2px; }
+
+.rdsco-pd-tiers {
+	width: 100%;
+	max-width: 360px;
+	border-collapse: collapse;
+	margin: 0 0 1.5em;
+	font-size: 0.9em;
+}
+.rdsco-pd-tiers caption {
+	text-align: left;
+	font-weight: 600;
+	padding-bottom: 6px;
+}
+.rdsco-pd-tiers th,
+.rdsco-pd-tiers td {
+	border: 1px solid rgba(0, 0, 0, 0.12);
+	padding: 6px 10px;
+	text-align: left;
+}
+.rdsco-pd-tiers thead th { background: rgba(0, 0, 0, 0.04); }
+
+.rdsco-pd-nudge {
+	background: #fef3c7;
+	color: #78350f;
+	border-radius: 6px;
+	padding: 10px 14px;
+	margin: 0 0 1em;
+	font-weight: 600;
+}
+
+tr.rdsco-pd-saved th,
+tr.rdsco-pd-saved td { color: #14532d; }
