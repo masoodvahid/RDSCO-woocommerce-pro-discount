@@ -27,6 +27,15 @@ class RDSCO_PD_Frontend {
 	private $single_badge_done = array();
 
 	/**
+	 * Products whose badge was already put inside a Product Image block.
+	 * In block themes WooCommerce also fires the classic loop hooks, so
+	 * this stops a second badge.
+	 *
+	 * @var array<int,bool>
+	 */
+	private $block_badge_done = array();
+
+	/**
 	 * Returns the single instance.
 	 *
 	 * @return RDSCO_PD_Frontend
@@ -52,6 +61,7 @@ class RDSCO_PD_Frontend {
 		add_filter( 'woocommerce_single_product_image_thumbnail_html', array( $this, 'single_badge' ), 50, 2 );
 		add_filter( 'render_block_woocommerce/product-image', array( $this, 'block_badge' ), 10, 3 );
 		add_filter( 'woocommerce_sale_flash', array( $this, 'sale_flash' ), 50, 3 );
+		add_filter( 'render_block_woocommerce/product-sale-badge', array( $this, 'block_sale_flash' ), 10, 3 );
 
 		// Tier table on the product page.
 		add_action( 'woocommerce_single_product_summary', array( $this, 'tier_table' ), 25 );
@@ -161,6 +171,13 @@ class RDSCO_PD_Frontend {
 			return $html . ' <span class="rdsco-pd-label">' . esc_html( self::label( $m['type'], $m['amount'], $saved ) ) . '</span>';
 		}
 
+		if ( $show && $product->is_type( 'variable' ) ) {
+			$label = $this->variable_label( $product );
+			if ( '' !== $label ) {
+				return $html . ' <span class="rdsco-pd-label">' . esc_html( $label ) . '</span>';
+			}
+		}
+
 		if ( $show && 'category' === $where ) {
 			$best = 0;
 			foreach ( $engine->tiered_for( $product ) as $c ) {
@@ -173,6 +190,39 @@ class RDSCO_PD_Frontend {
 			}
 		}
 		return $html;
+	}
+
+	/**
+	 * Label for a variable product: "Save 20%" when every discounted
+	 * variation gets the same discount, otherwise "Up to 25% off".
+	 *
+	 * @param WC_Product_Variable $product Product.
+	 * @return string
+	 */
+	private function variable_label( $product ) {
+		$engine = RDSCO_PD_Engine::instance();
+		$kinds  = array();
+		$best   = 0.0;
+		$first  = null;
+		foreach ( $product->get_visible_children() as $child_id ) {
+			$child = wc_get_product( $child_id );
+			$m     = $child ? $engine->simple_match( $child ) : null;
+			if ( ! $m || $m['regular'] <= 0 ) {
+				continue;
+			}
+			$kinds[ $m['type'] . ':' . $m['amount'] ] = true;
+			$best  = max( $best, ( $m['regular'] - $m['unit'] ) / $m['regular'] * 100 );
+			$first = $first ? $first : array( $m, $child );
+		}
+		if ( ! $first ) {
+			return '';
+		}
+		if ( 1 === count( $kinds ) ) {
+			list( $m, $child ) = $first;
+			return self::label( $m['type'], $m['amount'], $this->display_price( $child, $m['regular'] - $m['unit'] ) );
+		}
+		/* translators: %s: largest percentage, for example 40%. */
+		return sprintf( __( 'Up to %s off', 'rdsco-pro-discount' ), wc_format_localized_decimal( (string) round( $best ) ) . '%' );
 	}
 
 	/* ---------------------------------------------------------------------
@@ -215,6 +265,10 @@ class RDSCO_PD_Frontend {
 	 */
 	public function loop_badge() {
 		global $product;
+		if ( $product instanceof WC_Product && isset( $this->block_badge_done[ $product->get_id() ] ) ) {
+			unset( $this->block_badge_done[ $product->get_id() ] );
+			return;
+		}
 		echo $this->badge_html( $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in badge_html().
 	}
 
@@ -261,7 +315,11 @@ class RDSCO_PD_Frontend {
 			return $content;
 		}
 		$pos = strpos( $content, '>' );
-		return false === $pos ? $content : substr_replace( $content, '>' . $badge, $pos, 1 );
+		if ( false === $pos ) {
+			return $content;
+		}
+		$this->block_badge_done[ $product->get_id() ] = true;
+		return substr_replace( $content, '>' . $badge, $pos, 1 );
 	}
 
 	/**
@@ -278,6 +336,24 @@ class RDSCO_PD_Frontend {
 			return '';
 		}
 		return $html;
+	}
+
+	/**
+	 * Hides the Product Sale Badge block when our badge is shown instead.
+	 *
+	 * @param string        $content  Block HTML.
+	 * @param array         $block    Parsed block.
+	 * @param WP_Block|null $instance Block instance.
+	 * @return string
+	 */
+	public function block_sale_flash( $content, $block, $instance = null ) {
+		unset( $block );
+		if ( '' === $content || ! RDSCO_PD_Settings::get( 'hide_sale_flash' ) ) {
+			return $content;
+		}
+		$post_id = $instance && isset( $instance->context['postId'] ) ? (int) $instance->context['postId'] : get_the_ID();
+		$product = $post_id ? wc_get_product( $post_id ) : null;
+		return $product && '' !== $this->badge_html( $product ) ? '' : $content;
 	}
 
 	/* ---------------------------------------------------------------------
@@ -302,13 +378,21 @@ class RDSCO_PD_Frontend {
 			echo '<th scope="col">' . esc_html__( 'You save', 'rdsco-pro-discount' ) . '</th></tr></thead><tbody>';
 			$count = count( $c['tiers'] );
 			foreach ( $c['tiers'] as $i => $tier ) {
-				$last = ( $i === $count - 1 );
 				if ( $is_amount ) {
-					$from = wp_strip_all_tags( wc_price( $tier['from'] ) ) . ( $last ? '+' : '' );
+					// Each amount tier runs up to the next one, so "$100+" reads right.
+					$from = html_entity_decode( wp_strip_all_tags( wc_price( $tier['from'] ) ), ENT_QUOTES, get_bloginfo( 'charset' ) ) . '+';
 				} else {
-					$n = (int) $tier['from'];
-					/* translators: %s: number of items. */
-					$from = sprintf( _n( '%s item', '%s items', $n, 'rdsco-pro-discount' ), number_format_i18n( $n ) . ( $last ? '+' : '' ) );
+					$n    = (int) $tier['from'];
+					$next = $i < $count - 1 ? (int) $c['tiers'][ $i + 1 ]['from'] : 0;
+					if ( ! $next ) {
+						$label = number_format_i18n( $n ) . '+';
+					} elseif ( $next > $n + 1 ) {
+						$label = number_format_i18n( $n ) . '–' . number_format_i18n( $next - 1 );
+					} else {
+						$label = number_format_i18n( $n );
+					}
+					/* translators: %s: number of items, e.g. "2", "3+" or "2–4". */
+					$from = sprintf( _n( '%s item', '%s items', ( 1 === $n && $next && $next <= 2 ) ? 1 : 2, 'rdsco-pro-discount' ), $label );
 				}
 				echo '<tr><td>' . esc_html( $from ) . '</td><td>' . esc_html( RDSCO_PD_Campaigns::amount_text( $tier['type'], $tier['amount'] ) ) . '</td></tr>';
 			}

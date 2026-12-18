@@ -120,7 +120,7 @@
 .rdsco-pd-choices { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .rdsco-pd-choices--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 900px) { .rdsco-pd-choices, .rdsco-pd-choices--3 { grid-template-columns: minmax(0, 1fr); } }
-.rdsco-pd-choices legend { font-size: 13px; font-weight: 600; color: #374151; padding: 0; margin-bottom: 10px; float: left; width: 100%; }
+.rdsco-pd-choices legend { font-size: 13px; font-weight: 600; color: #374151; padding: 0 0 10px; }
 .rdsco-pd-choice { display: flex; gap: 10px; align-items: flex-start; border: 2px solid var(--pd-line); background: #fff; border-radius: 8px; padding: 12px 14px; cursor: pointer; }
 .rdsco-pd-choice:has(input:checked) { border-color: var(--pd-ink); background: var(--pd-soft); }
 .rdsco-pd-choice input { margin: 2px 0 0; }

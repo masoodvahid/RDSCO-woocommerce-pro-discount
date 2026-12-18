@@ -191,8 +191,10 @@ class RDSCO_PD_Engine {
 		if ( null === $best ) {
 			return $candidate;
 		}
-		if ( 'newest' === RDSCO_PD_Settings::get( 'conflict' ) && $candidate['created'] !== $best['created'] ) {
-			return $candidate['created'] > $best['created'] ? $candidate : $best;
+		if ( 'newest' === RDSCO_PD_Settings::get( 'conflict' ) && $candidate['campaign_id'] !== $best['campaign_id'] ) {
+			// Newer campaign wins; campaigns made in the same second are told apart by id.
+			$newer = array( $candidate['created'], $candidate['campaign_id'] ) > array( $best['created'], $best['campaign_id'] );
+			return $newer ? $candidate : $best;
 		}
 		return $candidate['unit'] < $best['unit'] ? $candidate : $best;
 	}

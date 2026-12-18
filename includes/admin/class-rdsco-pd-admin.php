@@ -516,9 +516,9 @@ class RDSCO_PD_Admin {
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="' . $name . '"' );
 		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
-		fputcsv( $out, array( 'Date', 'Sales', 'Orders', 'Discount given' ) );
+		fputcsv( $out, array( 'Date', 'Sales', 'Orders', 'Discount given' ), ',', '"', '' );
 		foreach ( $rows as $r ) {
-			fputcsv( $out, array( $r['day'], wc_format_decimal( $r['sales'], 2 ), $r['orders'], wc_format_decimal( $r['discount'], 2 ) ) );
+			fputcsv( $out, array( $r['day'], wc_format_decimal( $r['sales'], 2 ), $r['orders'], wc_format_decimal( $r['discount'], 2 ) ), ',', '"', '' );
 		}
 		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		exit;

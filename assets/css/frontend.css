@@ -2,6 +2,7 @@
 
 .woocommerce ul.products li.product,
 .woocommerce-page ul.products li.product,
+.wc-block-product,
 .woocommerce-product-gallery__image,
 .wc-block-components-product-image {
 	position: relative;

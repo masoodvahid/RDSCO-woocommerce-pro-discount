@@ -246,7 +246,9 @@
 		var values = data.map( function ( d ) {
 			return Number( d[ metric ] ) || 0;
 		} );
-		var max = niceMax( Math.max.apply( null, values.concat( [ 0 ] ) ) );
+		var top = Math.max.apply( null, values.concat( [ 0 ] ) );
+		// Order counts are whole numbers: keep every grid line on a whole number.
+		var max = metric === 'orders' ? Math.max( 4, Math.ceil( top / 4 ) * 4 ) : niceMax( top );
 		var svg = el( 'svg', { viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': box.getAttribute( 'aria-label' ) || 'Daily chart' } );
 		var tip = document.createElement( 'div' );
 		tip.className = 'rdsco-pd-chart__tip';
