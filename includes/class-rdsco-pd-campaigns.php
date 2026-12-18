@@ -107,7 +107,7 @@ class RDSCO_PD_Campaigns {
 			'badge_id'         => 0,
 			'badge_position'   => '',
 			'created'          => 0,
-		);
+		) + RDSCO_PD_Promos::campaign_defaults();
 	}
 
 	/**
@@ -143,6 +143,7 @@ class RDSCO_PD_Campaigns {
 		$out['badge_id']         = absint( $d['badge_id'] );
 		$out['badge_position']   = '' === $d['badge_position'] ? '' : RDSCO_PD_Settings::clean_position( $d['badge_position'] );
 		$out['created']          = max( 0, (int) $d['created'] );
+		$out                     = array_merge( $out, RDSCO_PD_Promos::normalize_campaign( $d ) );
 
 		$rules = array();
 		foreach ( (array) $d['rules'] as $rule ) {
@@ -352,6 +353,10 @@ class RDSCO_PD_Campaigns {
 	 */
 	public static function status( array $c, $now = null ) {
 		$now = null === $now ? time() : $now;
+		// A campaign whose end date has passed is expired, even when it is paused or a draft.
+		if ( ! $c['no_end'] && $c['end'] && $c['end'] <= $now ) {
+			return 'expired';
+		}
 		if ( 'draft' === $c['post_status'] ) {
 			return 'draft';
 		}
@@ -360,9 +365,6 @@ class RDSCO_PD_Campaigns {
 		}
 		if ( $c['start'] && $c['start'] > $now ) {
 			return 'scheduled';
-		}
-		if ( ! $c['no_end'] && $c['end'] && $c['end'] <= $now ) {
-			return 'expired';
 		}
 		return 'active';
 	}

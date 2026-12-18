@@ -244,7 +244,7 @@ require __DIR__ . '/header.php';
 				<section class="rdsco-pd-card">
 					<h2>4 · <?php esc_html_e( 'Product badge', 'rdsco-pro-discount' ); ?></h2>
 					<div class="rdsco-pd-badge-field">
-						<div class="rdsco-pd-media" data-media>
+						<div class="rdsco-pd-media" data-media="badge" data-media-type="image/png">
 							<input type="hidden" name="campaign[badge_id]" value="<?php echo esc_attr( $c['badge_id'] ); ?>" data-media-id />
 							<button type="button" class="rdsco-pd-media__drop" data-media-choose>
 								<img src="<?php echo esc_url( $badge_url ); ?>" alt="" data-media-preview <?php echo $badge_url ? '' : 'hidden'; ?> />
@@ -265,6 +265,8 @@ require __DIR__ . '/header.php';
 						</div>
 					</div>
 				</section>
+
+				<?php require __DIR__ . '/edit-promos.php'; ?>
 			</div>
 
 			<aside class="rdsco-pd-columns__side">

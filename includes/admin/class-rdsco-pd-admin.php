@@ -43,6 +43,32 @@ class RDSCO_PD_Admin {
 		add_action( 'admin_post_rdsco_pd_campaign_action', array( $this, 'campaign_action' ) );
 		add_action( 'admin_post_rdsco_pd_save_settings', array( $this, 'save_settings' ) );
 		add_action( 'admin_post_rdsco_pd_export_csv', array( $this, 'export_csv' ) );
+		add_action( 'wp_ajax_rdsco_pd_toggle_campaign', array( $this, 'ajax_toggle_campaign' ) );
+	}
+
+	/**
+	 * Turns a campaign on or off from the campaign list switch.
+	 */
+	public function ajax_toggle_campaign() {
+		check_ajax_referer( 'rdsco_pd_toggle', 'nonce' );
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'rdsco-pro-discount' ) ), 403 );
+		}
+		$id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+		if ( ! RDSCO_PD_Campaigns::get( $id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Campaign not found.', 'rdsco-pro-discount' ) ), 404 );
+		}
+		RDSCO_PD_Campaigns::set_enabled( $id, ! empty( $_POST['enabled'] ) );
+		$c      = RDSCO_PD_Campaigns::get( $id );
+		$status = RDSCO_PD_Campaigns::status( $c );
+		wp_send_json_success(
+			array(
+				'enabled' => (bool) $c['enabled'],
+				'status'  => $status,
+				'label'   => RDSCO_PD_Campaigns::status_label( $status ),
+				'href'    => self::action_url( $c['enabled'] ? 'pause' : 'resume', $id ),
+			)
+		);
 	}
 
 	/**
@@ -88,6 +114,10 @@ class RDSCO_PD_Admin {
 		if ( in_array( $page, array( 'rdsco-pd-edit', 'rdsco-pd-settings' ), true ) ) {
 			wp_enqueue_media();
 		}
+		if ( 'rdsco-pd-edit' === $page ) {
+			wp_enqueue_style( 'wp-color-picker' );
+			$deps[] = 'wp-color-picker';
+		}
 		wp_enqueue_script( 'rdsco-pd-admin', RDSCO_PD_URL . 'assets/js/admin.js', $deps, RDSCO_PD_VERSION, true );
 		wp_localize_script(
 			'rdsco-pd-admin',
@@ -101,6 +131,14 @@ class RDSCO_PD_Admin {
 				'sales'         => __( 'Sales', 'rdsco-pro-discount' ),
 				'orders'        => __( 'Orders', 'rdsco-pro-discount' ),
 				'discount'      => __( 'Discount given', 'rdsco-pro-discount' ),
+				'chooseImage'   => __( 'Choose an image', 'rdsco-pro-discount' ),
+				'useImage'      => __( 'Use this image', 'rdsco-pro-discount' ),
+				'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
+				'toggleNonce'   => wp_create_nonce( 'rdsco_pd_toggle' ),
+				'toggleFailed'  => __( 'Could not change the campaign. Please reload the page and try again.', 'rdsco-pro-discount' ),
+				/* translators: 1: width in pixels, 2: height in pixels. */
+				'popupSize'     => __( 'Popup size: %1$d × %2$d px', 'rdsco-pro-discount' ),
+				'previewEmpty'  => __( 'Type the top bar text above to see it here.', 'rdsco-pro-discount' ),
 			)
 		);
 	}
@@ -355,7 +393,7 @@ class RDSCO_PD_Admin {
 			'skip_on_sale'     => ! empty( $in['skip_on_sale'] ),
 			'badge_id'         => absint( $in['badge_id'] ?? 0 ),
 			'badge_position'   => $in['badge_position'] ?? '',
-		);
+		) + RDSCO_PD_Promos::from_input( $in );
 		if ( ! $data['start'] ) {
 			$data['start'] = time();
 		}

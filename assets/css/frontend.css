@@ -41,25 +41,118 @@
 }
 small.rdsco-pd-label { margin-top: 2px; }
 
+/* Tier card on the product page. Colours can be changed by the theme
+   through the --rdsco-pd-* custom properties. */
 .rdsco-pd-tiers {
-	width: 100%;
-	max-width: 360px;
-	border-collapse: collapse;
+	--rdsco-pd-accent: #15803d;
+	--rdsco-pd-accent-soft: #f0fdf4;
+	--rdsco-pd-ink: #111827;
+	--rdsco-pd-muted: #4b5563;
+	--rdsco-pd-line: #e5e7eb;
+	max-width: 440px;
 	margin: 0 0 1.5em;
-	font-size: 0.9em;
+	border: 1px solid var(--rdsco-pd-line);
+	border-radius: 12px;
+	background: #fff;
+	color: var(--rdsco-pd-ink);
+	overflow: hidden;
+	box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+	font-size: 15px;
+	line-height: 1.4;
 }
-.rdsco-pd-tiers caption {
+.rdsco-pd-tiers__head {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	padding: 14px 16px;
+	background: var(--rdsco-pd-accent-soft);
+	border-bottom: 1px solid var(--rdsco-pd-line);
+}
+.rdsco-pd-tiers__icon {
+	flex: none;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: var(--rdsco-pd-accent);
+	color: #fff;
+	font-weight: 700;
+	font-size: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.rdsco-pd-tiers p.rdsco-pd-tiers__title { margin: 0; font-weight: 700; font-size: 15px; }
+.rdsco-pd-tiers p.rdsco-pd-tiers__sub { margin: 0; font-size: 13px; color: var(--rdsco-pd-muted); }
+.rdsco-pd-tiers__table {
+	width: 100%;
+	margin: 0 !important;
+	border: 0 !important;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+.rdsco-pd-tiers__table th,
+.rdsco-pd-tiers__table td {
+	padding: 10px 16px !important;
+	border: 0 !important;
+	border-top: 1px solid var(--rdsco-pd-line) !important;
+	background: none !important;
 	text-align: left;
+	vertical-align: middle;
+}
+.rdsco-pd-tiers__table thead th {
+	border-top: 0 !important;
+	padding-top: 8px !important;
+	padding-bottom: 8px !important;
+	font-size: 12px;
 	font-weight: 600;
-	padding-bottom: 6px;
+	color: var(--rdsco-pd-muted);
+	text-transform: none;
 }
-.rdsco-pd-tiers th,
-.rdsco-pd-tiers td {
-	border: 1px solid rgba(0, 0, 0, 0.12);
-	padding: 6px 10px;
-	text-align: left;
+.rdsco-pd-tiers__table thead th:last-child,
+.rdsco-pd-tiers__save { text-align: right !important; }
+.rdsco-pd-tiers__row th { font-weight: 600; }
+.rdsco-pd-tiers__price { color: var(--rdsco-pd-muted); white-space: nowrap; }
+.rdsco-pd-tiers__pill {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: var(--rdsco-pd-accent-soft);
+	color: var(--rdsco-pd-accent);
+	font-weight: 700;
+	font-size: 13px;
+	white-space: nowrap;
 }
-.rdsco-pd-tiers thead th { background: rgba(0, 0, 0, 0.04); }
+.rdsco-pd-tiers__row.is-best .rdsco-pd-tiers__pill,
+.rdsco-pd-tiers__row.is-current .rdsco-pd-tiers__pill { background: var(--rdsco-pd-accent); color: #fff; }
+.rdsco-pd-tiers__row.is-current th,
+.rdsco-pd-tiers__row.is-current td { background: var(--rdsco-pd-accent-soft) !important; }
+.rdsco-pd-tiers__row.is-current th { box-shadow: inset 3px 0 0 var(--rdsco-pd-accent); }
+.rdsco-pd-tiers__tag {
+	display: inline-block;
+	margin-left: 8px;
+	padding: 1px 7px;
+	border-radius: 4px;
+	background: #fef3c7;
+	color: #78350f;
+	font-size: 11px;
+	font-weight: 700;
+	vertical-align: 1px;
+}
+.rdsco-pd-tiers__tag--current { background: var(--rdsco-pd-accent); color: #fff; }
+.rdsco-pd-tiers p.rdsco-pd-tiers__foot {
+	margin: 0;
+	padding: 10px 16px;
+	border-top: 1px solid var(--rdsco-pd-line);
+	background: #fffbeb;
+	color: #78350f;
+	font-size: 13px;
+	font-weight: 600;
+}
+@media (max-width: 480px) {
+	.rdsco-pd-tiers__table th,
+	.rdsco-pd-tiers__table td { padding: 9px 12px !important; }
+	.rdsco-pd-tiers__tag { display: block; width: max-content; margin: 4px 0 0; }
+}
 
 .rdsco-pd-nudge {
 	background: #fef3c7;
@@ -72,3 +165,202 @@ small.rdsco-pd-label { margin-top: 2px; }
 
 tr.rdsco-pd-saved th,
 tr.rdsco-pd-saved td { color: #14532d; }
+
+/* Visually hidden text */
+.rdsco-pd-sr {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* Top bar ---------------------------------------------------------------- */
+.rdsco-pd-topbar {
+	position: relative;
+	z-index: 9990;
+	display: flex;
+	align-items: stretch;
+	width: 100%;
+	overflow: hidden;
+	box-sizing: border-box;
+	font-size: 15px;
+	line-height: 1.3;
+}
+.rdsco-pd-topbar *,
+.rdsco-pd-topbar *::before,
+.rdsco-pd-topbar *::after { box-sizing: border-box; }
+.rdsco-pd-topbar__inner {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 14px;
+	padding: 0 52px 0 16px;
+	color: inherit !important;
+	text-decoration: none !important;
+}
+a.rdsco-pd-topbar__inner:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.rdsco-pd-topbar__lines {
+	position: relative;
+	flex: 0 1 900px;
+	min-width: 0;
+	height: 100%;
+}
+.rdsco-pd-topbar__line {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	overflow: hidden;
+	opacity: 0;
+	transition: transform 0.6s ease, opacity 0.6s ease;
+}
+.rdsco-pd-topbar__line.is-active { opacity: 1; transform: none; }
+.rdsco-pd-topbar__text { display: block; width: 100%; overflow: hidden; text-align: inherit; }
+/* Image background: its own layer, so it can be see-through over the colour. */
+.rdsco-pd-topbar__bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.rdsco-pd-topbar__inner { position: relative; z-index: 1; }
+.rdsco-pd-topbar .rdsco-pd-topbar__close { z-index: 2; }
+/* Left icon: on the left edge, also on right-to-left sites. */
+.rdsco-pd-topbar__icon { flex: none; display: flex; align-items: center; height: 100%; }
+.rdsco-pd-topbar__icon img { display: block; width: auto; height: auto; max-width: 160px; max-height: calc(var(--rdsco-pd-tb-h, 48px) - 10px); }
+html[dir="rtl"] .rdsco-pd-topbar__icon { order: 9; }
+/* Text alignment. */
+.rdsco-pd-topbar--left .rdsco-pd-topbar__lines,
+.rdsco-pd-topbar--right .rdsco-pd-topbar__lines { flex: 1 1 auto; }
+.rdsco-pd-topbar--left .rdsco-pd-topbar__line { text-align: left; }
+.rdsco-pd-topbar--right .rdsco-pd-topbar__line { text-align: right; }
+.rdsco-pd-topbar__line p { margin: 0; }
+.rdsco-pd-topbar__line a { color: inherit; text-decoration: underline; }
+.rdsco-pd-fx-slide .rdsco-pd-topbar__line { transform: translateY(100%); }
+.rdsco-pd-fx-slide .rdsco-pd-topbar__line.is-leaving { transform: translateY(-100%); }
+.rdsco-pd-fx-swipe .rdsco-pd-topbar__line { transform: translateX(60%); }
+.rdsco-pd-fx-swipe .rdsco-pd-topbar__line.is-leaving { transform: translateX(-60%); }
+.rdsco-pd-fx-slide .rdsco-pd-topbar__line.is-active,
+.rdsco-pd-fx-swipe .rdsco-pd-topbar__line.is-active { transform: none; }
+.rdsco-pd-topbar__countdown {
+	flex: none;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.22);
+	font-size: 13px;
+	white-space: nowrap;
+}
+.rdsco-pd-topbar__countdown b { font-variant-numeric: tabular-nums; font-weight: 700; }
+.rdsco-pd-topbar__close {
+	position: absolute;
+	top: 50%;
+	right: 8px;
+	transform: translateY(-50%);
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+	opacity: 0.85;
+}
+.rdsco-pd-topbar__close:hover { opacity: 1; background: rgba(0, 0, 0, 0.15); }
+.rdsco-pd-topbar__close:focus-visible { outline: 2px solid currentColor; opacity: 1; }
+@media (max-width: 767px) {
+	.rdsco-pd-topbar { font-size: 13px; }
+	.rdsco-pd-topbar__inner { gap: 8px; padding: 0 40px 0 10px; }
+	.rdsco-pd-topbar__countdown { padding: 2px 7px; font-size: 11px; }
+	.rdsco-pd-topbar__close { right: 2px; }
+}
+
+/* Popup ------------------------------------------------------------------ */
+.rdsco-pd-popup {
+	padding: 0;
+	margin: auto;
+	border: 0;
+	border-radius: 12px;
+	overflow: hidden;
+	background: transparent;
+	max-width: calc(100vw - 32px);
+	max-height: calc(100vh - 32px);
+	box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+}
+.rdsco-pd-popup[open] { animation: rdsco-pd-pop 0.25s ease-out; }
+.rdsco-pd-popup::backdrop { background: rgba(17, 24, 39, 0.6); }
+.rdsco-pd-popup__media { display: block; width: 100%; height: 100%; }
+.rdsco-pd-popup__close {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(17, 24, 39, 0.75);
+	color: #fff;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+}
+.rdsco-pd-popup__close:hover { background: #111827; }
+.rdsco-pd-popup__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@keyframes rdsco-pd-pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+
+/* Floating icon ---------------------------------------------------------- */
+.rdsco-pd-float {
+	position: fixed;
+	bottom: 20px;
+	z-index: 9980;
+	opacity: 0;
+	transition: opacity 0.3s ease;
+}
+.rdsco-pd-float.is-ready { opacity: 1; }
+.rdsco-pd-float--bottom-right { right: 20px; }
+.rdsco-pd-float--bottom-left { left: 20px; }
+.rdsco-pd-float--bottom-center { left: 50%; transform: translateX(-50%); }
+.rdsco-pd-float a { display: block; }
+.rdsco-pd-float img {
+	display: block;
+	width: auto;
+	height: auto;
+	transition: transform 0.2s ease;
+	filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
+}
+.rdsco-pd-float a:hover img { transform: scale(1.06); }
+.rdsco-pd-float__close {
+	position: absolute;
+	top: -8px;
+	right: -8px;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: #111827;
+	color: #fff;
+	font-size: 14px;
+	line-height: 1;
+	cursor: pointer;
+}
+.rdsco-pd-float__close:focus-visible { outline: 2px solid #111827; outline-offset: 2px; }
+@media (max-width: 767px) {
+	.rdsco-pd-float { bottom: 14px; }
+	.rdsco-pd-float--bottom-right { right: 14px; }
+	.rdsco-pd-float--bottom-left { left: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.rdsco-pd-topbar__line,
+	.rdsco-pd-float,
+	.rdsco-pd-float img { transition: none; }
+	.rdsco-pd-fx-slide .rdsco-pd-topbar__line,
+	.rdsco-pd-fx-swipe .rdsco-pd-topbar__line { transform: none; }
+	.rdsco-pd-popup[open] { animation: none; }
+}

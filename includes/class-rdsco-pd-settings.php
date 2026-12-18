@@ -27,6 +27,15 @@ class RDSCO_PD_Settings {
 	 * @return array
 	 */
 	public static function defaults() {
+		return self::base_defaults() + RDSCO_PD_Promos::settings_defaults();
+	}
+
+	/**
+	 * Defaults of the general (non-promotion) settings.
+	 *
+	 * @return array
+	 */
+	private static function base_defaults() {
 		return array(
 			'show_product'      => 1,
 			'show_category'     => 1,
@@ -95,6 +104,7 @@ class RDSCO_PD_Settings {
 		if ( ! empty( $input['github_token_clear'] ) ) {
 			$clean['github_token'] = '';
 		}
+		$clean += RDSCO_PD_Promos::clean_settings( $input );
 		update_option( self::OPTION, $clean );
 		self::$cache = null;
 	}

@@ -368,36 +368,112 @@ class RDSCO_PD_Frontend {
 		if ( ! $product instanceof WC_Product || ! $this->show( 'product' ) ) {
 			return;
 		}
-		foreach ( RDSCO_PD_Engine::instance()->tiered_for( $product ) as $c ) {
-			if ( ! $c['tier_table'] ) {
+		$engine = RDSCO_PD_Engine::instance();
+		foreach ( $engine->tiered_for( $product ) as $c ) {
+			if ( ! $c['tier_table'] || ! $c['tiers'] ) {
 				continue;
 			}
-			$is_amount = 'amount' === $c['tier_basis'];
-			echo '<table class="rdsco-pd-tiers"><caption>' . esc_html( $c['title'] ) . '</caption><thead><tr>';
-			echo '<th scope="col">' . esc_html( $is_amount ? __( 'Cart amount', 'rdsco-pro-discount' ) : __( 'Buy', 'rdsco-pro-discount' ) ) . '</th>';
-			echo '<th scope="col">' . esc_html__( 'You save', 'rdsco-pro-discount' ) . '</th></tr></thead><tbody>';
-			$count = count( $c['tiers'] );
-			foreach ( $c['tiers'] as $i => $tier ) {
-				if ( $is_amount ) {
-					// Each amount tier runs up to the next one, so "$100+" reads right.
-					$from = html_entity_decode( wp_strip_all_tags( wc_price( $tier['from'] ) ), ENT_QUOTES, get_bloginfo( 'charset' ) ) . '+';
-				} else {
-					$n    = (int) $tier['from'];
-					$next = $i < $count - 1 ? (int) $c['tiers'][ $i + 1 ]['from'] : 0;
-					if ( ! $next ) {
-						$label = number_format_i18n( $n ) . '+';
-					} elseif ( $next > $n + 1 ) {
-						$label = number_format_i18n( $n ) . '–' . number_format_i18n( $next - 1 );
-					} else {
-						$label = number_format_i18n( $n );
-					}
-					/* translators: %s: number of items, e.g. "2", "3+" or "2–4". */
-					$from = sprintf( _n( '%s item', '%s items', ( 1 === $n && $next && $next <= 2 ) ? 1 : 2, 'rdsco-pro-discount' ), $label );
-				}
-				echo '<tr><td>' . esc_html( $from ) . '</td><td>' . esc_html( RDSCO_PD_Campaigns::amount_text( $tier['type'], $tier['amount'] ) ) . '</td></tr>';
-			}
-			echo '</tbody></table>';
+			echo $this->tier_table_html( $c, $product, $engine->cart_metric( $c ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while built.
 		}
+	}
+
+	/**
+	 * Plain-text money for labels.
+	 *
+	 * @param float $amount Amount.
+	 * @return string
+	 */
+	private static function money_text( $amount ) {
+		return html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, get_bloginfo( 'charset' ) );
+	}
+
+	/**
+	 * Tier card markup for one campaign on the product page.
+	 *
+	 * @param array      $c       Tiered campaign.
+	 * @param WC_Product $product Product shown.
+	 * @param float      $metric  Current cart count or amount for this campaign.
+	 * @return string
+	 */
+	public function tier_table_html( array $c, $product, $metric ) {
+		$is_amount  = 'amount' === $c['tier_basis'];
+		$tiers      = array_values( $c['tiers'] );
+		$count      = count( $tiers );
+		$show_price = ! $product->is_type( array( 'variable', 'grouped' ) ) && (float) $product->get_price( 'edit' ) > 0;
+		$base       = $show_price ? RDSCO_PD_Engine::instance()->native_price( $product ) : 0;
+
+		list( , $next, $reached ) = RDSCO_PD_Engine::find_tier( $tiers, $metric );
+
+		$rows = '';
+		foreach ( $tiers as $i => $tier ) {
+			if ( $is_amount ) {
+				/* translators: %s: cart amount, for example $100.00. */
+				$from = sprintf( __( 'Spend %s+', 'rdsco-pro-discount' ), self::money_text( $tier['from'] ) );
+			} else {
+				$n        = (int) $tier['from'];
+				$next_row = $i < $count - 1 ? (int) $tiers[ $i + 1 ]['from'] : 0;
+				if ( ! $next_row ) {
+					$label = number_format_i18n( $n ) . '+';
+				} elseif ( $next_row > $n + 1 ) {
+					$label = number_format_i18n( $n ) . '–' . number_format_i18n( $next_row - 1 );
+				} else {
+					$label = number_format_i18n( $n );
+				}
+				/* translators: %s: number of items, e.g. "2", "3+" or "2–4". */
+				$from = sprintf( _n( 'Buy %s item', 'Buy %s items', ( 1 === $n && $next_row && $next_row <= 2 ) ? 1 : 2, 'rdsco-pro-discount' ), $label );
+			}
+			$current = ( $i + 1 === $reached );
+			$best    = ( $i === $count - 1 );
+			$classes = 'rdsco-pd-tiers__row' . ( $current ? ' is-current' : '' ) . ( $best ? ' is-best' : '' );
+			$tag     = '';
+			if ( $current ) {
+				$tag = '<span class="rdsco-pd-tiers__tag rdsco-pd-tiers__tag--current">' . esc_html__( 'In your cart', 'rdsco-pro-discount' ) . '</span>';
+			} elseif ( $best && $count > 1 ) {
+				$tag = '<span class="rdsco-pd-tiers__tag">' . esc_html__( 'Best deal', 'rdsco-pro-discount' ) . '</span>';
+			}
+			$price = '';
+			if ( $show_price ) {
+				$unit = wc_get_price_to_display( $product, array( 'price' => RDSCO_PD_Engine::discounted( $base, $tier['type'], $tier['amount'] ) ) );
+				/* translators: %s: price of one item. */
+				$price = '<td class="rdsco-pd-tiers__price">' . esc_html( sprintf( __( '%s each', 'rdsco-pro-discount' ), self::money_text( $unit ) ) ) . '</td>';
+			}
+			$rows .= sprintf(
+				'<tr class="%1$s"><th scope="row">%2$s%3$s</th>%4$s<td class="rdsco-pd-tiers__save"><span class="rdsco-pd-tiers__pill">%5$s</span></td></tr>',
+				esc_attr( $classes ),
+				esc_html( $from ),
+				$tag,
+				$price,
+				/* translators: %s: discount, for example 20% or $5.00. */
+				esc_html( sprintf( __( '%s off', 'rdsco-pro-discount' ), RDSCO_PD_Campaigns::amount_text( $tier['type'], $tier['amount'] ) ) )
+			);
+		}
+
+		$foot = '';
+		if ( $next && $metric > 0 ) {
+			$need = $next['from'] - $metric;
+			$deal = RDSCO_PD_Campaigns::amount_text( $next['type'], $next['amount'] );
+			$foot = $is_amount
+				/* translators: 1: amount still to spend, 2: discount. */
+				? sprintf( __( 'Spend %1$s more to get %2$s off.', 'rdsco-pro-discount' ), self::money_text( $need ), $deal )
+				/* translators: 1: number of items still to add, 2: discount. */
+				: sprintf( _n( 'Add %1$s more item to get %2$s off.', 'Add %1$s more items to get %2$s off.', (int) ceil( $need ), 'rdsco-pro-discount' ), number_format_i18n( ceil( $need ) ), $deal );
+		} elseif ( ! $next && $reached ) {
+			$foot = __( 'Your cart already gets the best deal.', 'rdsco-pro-discount' );
+		}
+
+		$head_price = $show_price ? '<th scope="col">' . esc_html__( 'Price', 'rdsco-pro-discount' ) . '</th>' : '';
+		return sprintf(
+			'<div class="rdsco-pd-tiers" role="region" aria-label="%1$s"><div class="rdsco-pd-tiers__head"><span class="rdsco-pd-tiers__icon" aria-hidden="true">%%</span><div><p class="rdsco-pd-tiers__title">%2$s</p><p class="rdsco-pd-tiers__sub">%3$s</p></div></div>'
+			. '<table class="rdsco-pd-tiers__table"><thead><tr><th scope="col">%4$s</th>%5$s<th scope="col">%6$s</th></tr></thead><tbody>%7$s</tbody></table>%8$s</div>',
+			esc_attr( $c['title'] ),
+			esc_html( $c['title'] ),
+			esc_html( $is_amount ? __( 'Spend more, save more', 'rdsco-pro-discount' ) : __( 'Buy more, save more', 'rdsco-pro-discount' ) ),
+			esc_html( $is_amount ? __( 'Cart total', 'rdsco-pro-discount' ) : __( 'Quantity', 'rdsco-pro-discount' ) ),
+			$head_price,
+			esc_html__( 'You save', 'rdsco-pro-discount' ),
+			$rows,
+			'' !== $foot ? '<p class="rdsco-pd-tiers__foot">' . esc_html( $foot ) . '</p>' : ''
+		);
 	}
 
 	/* ---------------------------------------------------------------------

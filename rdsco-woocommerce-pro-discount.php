@@ -34,6 +34,7 @@ require_once RDSCO_PD_DIR . 'includes/class-rdsco-pd-settings.php';
 require_once RDSCO_PD_DIR . 'includes/class-rdsco-pd-campaigns.php';
 require_once RDSCO_PD_DIR . 'includes/class-rdsco-pd-engine.php';
 require_once RDSCO_PD_DIR . 'includes/class-rdsco-pd-frontend.php';
+require_once RDSCO_PD_DIR . 'includes/class-rdsco-pd-promos.php';
 require_once RDSCO_PD_DIR . 'includes/class-rdsco-pd-sales.php';
 require_once RDSCO_PD_DIR . 'includes/class-rdsco-pd-updater.php';
 require_once RDSCO_PD_DIR . 'includes/admin/class-rdsco-pd-admin.php';

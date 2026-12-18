@@ -45,6 +45,7 @@ final class RDSCO_PD_Plugin {
 		RDSCO_PD_Campaigns::instance();
 		RDSCO_PD_Engine::instance();
 		RDSCO_PD_Frontend::instance();
+		RDSCO_PD_Promos::instance();
 		RDSCO_PD_Sales::instance();
 
 		if ( is_admin() ) {

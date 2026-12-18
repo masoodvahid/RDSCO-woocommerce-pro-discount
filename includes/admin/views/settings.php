@@ -14,7 +14,7 @@ $badge_url = $s['default_badge_id'] ? wp_get_attachment_image_url( $s['default_b
 
 require __DIR__ . '/header.php';
 ?>
-	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="rdsco-pd-form">
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="rdsco-pd-form" id="rdsco-pd-settings-form">
 		<input type="hidden" name="action" value="rdsco_pd_save_settings" />
 		<?php wp_nonce_field( 'rdsco_pd_save_settings' ); ?>
 
@@ -51,7 +51,7 @@ require __DIR__ . '/header.php';
 				<section class="rdsco-pd-card">
 					<h2><?php esc_html_e( 'Default badge', 'rdsco-pro-discount' ); ?></h2>
 					<div class="rdsco-pd-badge-field">
-						<div class="rdsco-pd-media" data-media>
+						<div class="rdsco-pd-media" data-media="default-badge" data-media-type="image/png">
 							<input type="hidden" name="settings[default_badge_id]" value="<?php echo esc_attr( $s['default_badge_id'] ); ?>" data-media-id />
 							<button type="button" class="rdsco-pd-media__drop" data-media-choose>
 								<img src="<?php echo esc_url( $badge_url ); ?>" alt="" data-media-preview <?php echo $badge_url ? '' : 'hidden'; ?> />
@@ -141,6 +141,70 @@ require __DIR__ . '/header.php';
 				</section>
 			</div>
 		</div>
+
+		<section class="rdsco-pd-card" id="rdsco-pd-promotions">
+			<h2><?php esc_html_e( 'Campaign promotions', 'rdsco-pro-discount' ); ?></h2>
+			<p class="rdsco-pd-muted"><?php esc_html_e( 'Turn on one, two or all three. Sizes are set here and are the same for every campaign; the content (text, images, links) is set inside each campaign. When several running campaigns have content for the same kind, the newest campaign is shown.', 'rdsco-pro-discount' ); ?></p>
+			<div class="rdsco-pd-promo-kinds">
+				<div class="rdsco-pd-promo-kind">
+					<label class="rdsco-pd-check rdsco-pd-check--title"><input type="checkbox" name="settings[promo_topbar]" value="1" data-toggle="promo_topbar" <?php checked( $s['promo_topbar'] ); ?> /> <?php esc_html_e( 'Top bar', 'rdsco-pro-discount' ); ?></label>
+					<p class="rdsco-pd-muted"><?php esc_html_e( 'A full-width bar above the site header with rotating text and an optional countdown.', 'rdsco-pro-discount' ); ?></p>
+					<div data-show="promo_topbar:1">
+						<p class="rdsco-pd-label-sm"><?php esc_html_e( 'Height (px)', 'rdsco-pro-discount' ); ?></p>
+						<div class="rdsco-pd-grid-3">
+							<?php foreach ( array( 'desktop' => __( 'Desktop', 'rdsco-pro-discount' ), 'tablet' => __( 'Tablet', 'rdsco-pro-discount' ), 'mobile' => __( 'Mobile', 'rdsco-pro-discount' ) ) as $dev => $dev_label ) : ?>
+								<label class="rdsco-pd-field"><?php echo esc_html( $dev_label ); ?>
+									<input type="number" min="24" max="300" name="settings[tb_h_<?php echo esc_attr( $dev ); ?>]" value="<?php echo esc_attr( $s[ 'tb_h_' . $dev ] ); ?>" />
+								</label>
+							<?php endforeach; ?>
+						</div>
+					</div>
+				</div>
+
+				<div class="rdsco-pd-promo-kind">
+					<label class="rdsco-pd-check rdsco-pd-check--title"><input type="checkbox" name="settings[promo_popup]" value="1" data-toggle="promo_popup" <?php checked( $s['promo_popup'] ); ?> /> <?php esc_html_e( 'Popup', 'rdsco-pro-discount' ); ?></label>
+					<p class="rdsco-pd-muted"><?php esc_html_e( 'A clickable image in a window over the page. Not shown on the checkout page.', 'rdsco-pro-discount' ); ?></p>
+					<div data-show="promo_popup:1">
+						<table class="rdsco-pd-size-table">
+							<thead><tr><th scope="col"></th><th scope="col"><?php esc_html_e( 'Width (px)', 'rdsco-pro-discount' ); ?></th><th scope="col"><?php esc_html_e( 'Height (px)', 'rdsco-pro-discount' ); ?></th></tr></thead>
+							<tbody>
+								<?php foreach ( array( 'desktop' => __( 'Desktop', 'rdsco-pro-discount' ), 'tablet' => __( 'Tablet', 'rdsco-pro-discount' ), 'mobile' => __( 'Mobile', 'rdsco-pro-discount' ) ) as $dev => $dev_label ) : ?>
+									<tr>
+										<th scope="row"><?php echo esc_html( $dev_label ); ?></th>
+										<td><input type="number" min="100" max="2000" name="settings[pp_w_<?php echo esc_attr( $dev ); ?>]" value="<?php echo esc_attr( $s[ 'pp_w_' . $dev ] ); ?>" aria-label="<?php echo esc_attr( $dev_label . ' ' . __( 'width', 'rdsco-pro-discount' ) ); ?>" /></td>
+										<td><input type="number" min="100" max="2000" name="settings[pp_h_<?php echo esc_attr( $dev ); ?>]" value="<?php echo esc_attr( $s[ 'pp_h_' . $dev ] ); ?>" aria-label="<?php echo esc_attr( $dev_label . ' ' . __( 'height', 'rdsco-pro-discount' ) ); ?>" /></td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+						<p class="rdsco-pd-muted"><?php esc_html_e( 'On small screens the popup never gets wider or taller than the screen.', 'rdsco-pro-discount' ); ?></p>
+					</div>
+				</div>
+
+				<div class="rdsco-pd-promo-kind">
+					<label class="rdsco-pd-check rdsco-pd-check--title"><input type="checkbox" name="settings[promo_floating]" value="1" data-toggle="promo_floating" <?php checked( $s['promo_floating'] ); ?> /> <?php esc_html_e( 'Floating icon', 'rdsco-pro-discount' ); ?></label>
+					<p class="rdsco-pd-muted"><?php esc_html_e( 'A small image that stays at the bottom of the screen while scrolling.', 'rdsco-pro-discount' ); ?></p>
+					<div data-show="promo_floating:1">
+						<div class="rdsco-pd-grid-2">
+							<label class="rdsco-pd-field"><?php esc_html_e( 'Max width (px)', 'rdsco-pro-discount' ); ?>
+								<input type="number" min="24" max="600" name="settings[fi_max_w]" value="<?php echo esc_attr( $s['fi_max_w'] ); ?>" />
+							</label>
+							<label class="rdsco-pd-field"><?php esc_html_e( 'Max height (px)', 'rdsco-pro-discount' ); ?>
+								<input type="number" min="24" max="600" name="settings[fi_max_h]" value="<?php echo esc_attr( $s['fi_max_h'] ); ?>" />
+							</label>
+						</div>
+						<label class="rdsco-pd-field"><?php esc_html_e( 'Position', 'rdsco-pro-discount' ); ?>
+							<select name="settings[fi_position]">
+								<?php foreach ( RDSCO_PD_Promos::float_positions() as $key => $label ) : ?>
+									<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $s['fi_position'], $key ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</label>
+					</div>
+				</div>
+			</div>
+		</section>
+
 		<p><button type="submit" class="rdsco-pd-btn rdsco-pd-btn--primary"><?php esc_html_e( 'Save settings', 'rdsco-pro-discount' ); ?></button></p>
 	</form>
 </div>

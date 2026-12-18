@@ -541,6 +541,35 @@ class RDSCO_PD_Engine {
 	}
 
 	/**
+	 * How far the current cart is toward a tiered campaign: qualifying item
+	 * count or amount, the same way the cart discount measures it.
+	 *
+	 * @param array $c Tiered campaign.
+	 * @return float
+	 */
+	public function cart_metric( array $c ) {
+		if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+			return 0.0;
+		}
+		$qty      = 0;
+		$amount   = 0.0;
+		$distinct = array();
+		foreach ( WC()->cart->get_cart() as $item ) {
+			$product = $item['data'];
+			if ( ! $product instanceof WC_Product || ! $this->campaign_covers( $c, $product ) ) {
+				continue;
+			}
+			$qty    += (int) $item['quantity'];
+			$amount += $this->native_price( $product ) * (int) $item['quantity'];
+			$distinct[ $item['product_id'] . ':' . $item['variation_id'] ] = true;
+		}
+		if ( 'amount' === $c['tier_basis'] ) {
+			return $amount;
+		}
+		return (float) ( 'distinct' === $c['tier_count'] ? count( $distinct ) : $qty );
+	}
+
+	/**
 	 * Messages about the next tier, set during the last cart calculation.
 	 *
 	 * @return array[]
