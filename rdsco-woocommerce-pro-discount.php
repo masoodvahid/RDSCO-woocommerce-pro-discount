@@ -3,7 +3,7 @@
  * Plugin Name:       RDSCO WooCommerce Pro Discount
  * Plugin URI:        https://github.com/masoodvahid/RDSCO-woocommerce-pro-discount
  * Description:       Scheduled campaign discounts for WooCommerce: percentage or fixed, per category, tiered (by item count or cart amount), product badges and sales reports. Updates straight from GitHub.
- * Version:           1.0.0
+ * Version:           1.2.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -23,7 +23,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'RDSCO_PD_VERSION', '1.0.0' );
+define( 'RDSCO_PD_VERSION', '1.2.0' );
 define( 'RDSCO_PD_FILE', __FILE__ );
 define( 'RDSCO_PD_DIR', plugin_dir_path( __FILE__ ) );
 define( 'RDSCO_PD_URL', plugin_dir_url( __FILE__ ) );
